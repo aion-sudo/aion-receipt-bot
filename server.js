@@ -13,17 +13,13 @@ const {
   ANTHROPIC_API_KEY,
   GOOGLE_SHEET_ID,
   GOOGLE_SERVICE_ACCOUNT_EMAIL,
-  GOOGLE_PRIVATE_KEY,
+  GOOGLE_PRIVATE_KEY_BASE64,
 } = process.env;
 
 const twilioClient = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
 
 async function getSheetsClient() {
-  // Handle private key whether it has literal \n or real newlines
-  const privateKey = GOOGLE_PRIVATE_KEY.includes("\\n")
-    ? GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n")
-    : GOOGLE_PRIVATE_KEY;
-
+  const privateKey = Buffer.from(GOOGLE_PRIVATE_KEY_BASE64, "base64").toString("utf8");
   const auth = new google.auth.JWT(
     GOOGLE_SERVICE_ACCOUNT_EMAIL,
     null,
@@ -58,9 +54,7 @@ async function logToSheet(expense) {
 async function fetchImageAsBase64(mediaUrl) {
   const response = await fetch(mediaUrl, {
     headers: {
-      Authorization:
-        "Basic " +
-        Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString("base64"),
+      Authorization: "Basic " + Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString("base64"),
     },
   });
   const buffer = await response.buffer();
