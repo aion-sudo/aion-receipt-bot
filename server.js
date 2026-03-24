@@ -123,7 +123,7 @@ app.post("/webhook", async (req, res) => {
       `📁 *Category:* ${expense.category}\n` +
       `📅 *Date:* ${expense.date}\n` +
       `${expense.notes ? `📝 *Notes:* ${expense.notes}\n` : ""}` +
-      `\n_Added to your AiON expense sheet._`
+      `\n📊 *View your sheet:*\nhttps://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/edit`
     );
   } catch (err) {
     console.error("Error:", err.message);
